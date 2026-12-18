@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tinkerpad: build it, then see how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A kids’ game maker prototype where a coach asks questions while you build. Each answer switches on a game rule and teaches a coding concept (if, variable, loop). Kids predict what a change will do, click objects in the game to see how they work, and publish to a gallery. Like Scratch meets Lovable, ages 8 to 12.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2a2140;--mut:#6b6385;--pri:#7c4dff;--acc:#ff9f1c;--ok:#2ec4b6;--bd:#e9dfcf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1630;--card:#271f45;--ink:#f3eeff;--mut:#b3a9d6;--bd:#3d3463}}
+:root[data-theme="dark"]{--bg:#1b1630;--card:#271f45;--ink:#f3eeff;--mut:#b3a9d6;--bd:#3d3463}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2rem;margin:0}h1 span{color:var(--pri)}h2{font-size:1.15rem;margin:0 0 8px}
+.sub{color:var(--mut);margin:4px 0 18px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:16px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--bd);border-radius:12px;padding:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--pri);color:#fff}
+button.alt{background:var(--acc);color:#2a2140}button.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.chips button{background:var(--bg);color:var(--ink);border:2px solid var(--bd);font-weight:500;padding:6px 10px;font-size:.9rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+iframe{width:100%;aspect-ratio:4/3;border:2px solid var(--bd);border-radius:14px;background:#000;display:block}
+.tag{display:inline-block;background:var(--ok);color:#102;border-radius:99px;padding:2px 12px;font-weight:700;font-size:.85rem}
+.q{font-size:1.1rem;font-weight:700;margin:8px 0}
+.opts{display:grid;gap:8px}.opts button{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--pri)}
+.opts button.sel{background:var(--pri);color:#fff}
+.learn{border-left:6px solid var(--ok);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:10px}
+.bubble{background:var(--acc);color:#2a2140;border-radius:14px;padding:8px 12px;margin-top:10px;font-weight:600}
+.pips{display:flex;gap:6px;margin-bottom:6px}.pips i{width:26px;height:8px;border-radius:9px;background:var(--bd)}.pips i.on{background:var(--pri)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.g{background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:12px}
+.g h3{margin:0 0 2px;font-size:1rem}.g small{color:var(--mut)}
+.msg{color:var(--mut)}.err{color:#d6336c;font-weight:700}
+.chips button.alt{background:var(--acc);color:#2a2140;border-color:var(--acc)}
+.skill{padding:6px 0;border-bottom:1px solid var(--bd)}
+label{display:block;margin-top:10px;font-weight:700}
+[hidden]{display:none!important}
+:root{--bg:#e6f3ff;--card:#fff;--ink:#1d1b3a;--mut:#555a7a;--pri:#3a5bff;--acc:#ffd23f;--ok:#3ddc97;--pop:#ff5d73;--bd:#1d1b3a;--sh:#1d1b3a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122b;--card:#201d44;--ink:#f4f1ff;--mut:#b8b4de;--pri:#4a63f5;--bd:#6f6ad0;--sh:#05040f}}
+:root[data-theme="dark"]{--bg:#14122b;--card:#201d44;--ink:#f4f1ff;--mut:#b8b4de;--pri:#4a63f5;--bd:#6f6ad0;--sh:#05040f}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(58,91,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(58,91,255,.13) 1px,transparent 1px);background-size:28px 28px;font-family:"Nunito Sans",system-ui,sans-serif}
+h1,h2,.q,button,.tag{font-family:Fredoka,"Trebuchet MS",sans-serif}
+h1{font-size:clamp(2.4rem,8vw,3.8rem);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;line-height:1}
+h2{font-size:1.35rem;font-weight:700}
+.sub{font-size:1.1rem;max-width:52ch}
+.card{border:3px solid var(--sh);border-radius:22px;box-shadow:6px 6px 0 var(--sh)}
+textarea,input[type=text]{background:var(--card);border:3px solid var(--sh);border-radius:14px}
+button{border:3px solid var(--sh);border-radius:14px;box-shadow:3px 3px 0 var(--sh);font-weight:700;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+button.alt{background:var(--acc);color:#1d1b3a}
+button.ghost{background:var(--card);color:var(--ink);border:3px solid var(--sh)}
+.chips button{background:var(--card);color:var(--ink);border:2px solid var(--sh);box-shadow:2px 2px 0 var(--sh);font-weight:500}
+.chips button.alt{background:var(--acc);color:#1d1b3a;border-color:var(--sh)}
+.opts button{background:var(--card);color:var(--ink);border:3px solid var(--sh);font-size:1.02rem}
+.opts button:hover:not(:disabled){background:var(--acc);color:#1d1b3a}
+.opts button.sel{background:var(--pri);color:#fff}
+iframe{border:3px solid var(--sh);border-radius:16px}
+.tag{background:var(--ok);color:#1d1b3a;border:2px solid var(--sh);font-weight:700}
+.bubble{background:var(--acc);color:#1d1b3a;border:3px solid var(--sh);box-shadow:3px 3px 0 var(--sh)}
+.learn{border-left:6px solid var(--ok);background:var(--bg)}
+.pips i{height:10px;border:2px solid var(--sh);background:var(--card)}.pips i.on{background:var(--pop)}
+.g{background:var(--card);border:3px solid var(--sh);border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
+.g h3{font-family:Fredoka,sans-serif;font-size:1.1rem}
+.skill{border-bottom:2px dashed var(--bd)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#0b0912;--card:rgba(255,255,255,.045);--field:rgba(255,255,255,.06);--ink:#f5f3ff;--mut:#a39fbd;--bd:rgba(255,255,255,.12);--tagc:#4fe3a8;--g1:rgba(255,95,162,.30);--g2:rgba(255,154,86,.20);--g3:rgba(109,74,255,.32)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf7ff;--card:rgba(255,255,255,.85);--field:#fff;--ink:#1a1630;--mut:#5d5878;--bd:rgba(26,22,48,.14);--tagc:#0b7a52;--g1:rgba(255,95,162,.20);--g2:rgba(255,154,86,.16);--g3:rgba(109,74,255,.18)}}
+:root[data-theme="light"]{--bg:#faf7ff;--card:rgba(255,255,255,.85);--field:#fff;--ink:#1a1630;--mut:#5d5878;--bd:rgba(26,22,48,.14);--tagc:#0b7a52;--g1:rgba(255,95,162,.20);--g2:rgba(255,154,86,.16);--g3:rgba(109,74,255,.18)}
+body{background:radial-gradient(60% 45% at 50% -8%,var(--g1),transparent 70%),radial-gradient(40% 40% at 92% 8%,var(--g2),transparent 70%),radial-gradient(45% 45% at 4% 22%,var(--g3),transparent 70%),var(--bg);background-attachment:fixed;font-family:Inter,system-ui,sans-serif;line-height:1.55;color:var(--ink)}
+h1,h2,.q{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.025em}
+h1{font-weight:800;font-size:clamp(2.4rem,8vw,3.8rem)}h2{font-weight:600;font-size:1.3rem}
+h1 svg rect{fill:#6d4aff;stroke:none}h1 svg path{fill:#fff;stroke:none}
+.sub,.msg{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 20px 50px -30px rgba(0,0,0,.6);backdrop-filter:blur(12px)}
+textarea,input[type=text]{background:var(--field);color:var(--ink);border:1px solid var(--bd);border-radius:14px}
+textarea:focus,input[type=text]:focus{outline:none;border-color:#ff5fa2;box-shadow:0 0 0 3px rgba(255,95,162,.25)}
+button{font:600 1rem Inter,sans-serif;background:linear-gradient(120deg,#6d4aff,#d6338f);color:#fff;border:0;border-radius:999px;padding:10px 18px;box-shadow:none;transition:transform .1s,opacity .1s}
+button:hover:not(:disabled){opacity:.92}button:active:not(:disabled){transform:scale(.97);box-shadow:none}
+button.alt{background:var(--ink);color:var(--bg);border:0}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--bd)}
+.chips button{background:transparent;color:var(--mut);border:1px solid var(--bd);box-shadow:none;font-weight:500;font-size:.88rem;padding:6px 14px}
+.chips button:hover{color:var(--ink);border-color:var(--mut)}
+.chips button.alt{background:rgba(255,95,162,.16);color:var(--ink);border-color:#ff5fa2}
+.opts button{background:var(--field);color:var(--ink);border:1px solid var(--bd);border-radius:14px;font-weight:500;padding:12px 16px}
+.opts button:hover:not(:disabled){background:var(--field);border-color:#ff5fa2;color:var(--ink)}
+.opts button.sel{background:linear-gradient(120deg,#6d4aff,#d6338f);color:#fff;border-color:transparent}
+iframe{border:1px solid var(--bd);border-radius:16px}
+.tag{background:rgba(79,227,168,.14);color:var(--tagc);border:1px solid var(--tagc);font:600 .82rem Inter,sans-serif}
+.bubble{background:rgba(255,154,86,.15);color:var(--ink);border:1px solid rgba(255,154,86,.5);box-shadow:none;font-weight:500}
+.learn{background:var(--field);border-left:3px solid #ff5fa2}
+.pips i{height:6px;border:0;background:var(--bd)}.pips i.on{background:linear-gradient(90deg,#6d4aff,#d6338f)}
+.g{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:none}
+.g h3{font:600 1.05rem "Bricolage Grotesque",Inter,sans-serif}
+.skill{border-bottom:1px solid var(--bd)}
+input[type=password]{width:100%;margin-top:8px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--bd);border-radius:14px;padding:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<main>
+<h1><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="3" width="38" height="38" rx="10" fill="#ffd23f" stroke="#1d1b3a" stroke-width="3"/><path d="M25 8 14 25h7l-2 11 11-17h-7z" fill="#ff5d73" stroke="#1d1b3a" stroke-width="2.5" stroke-linejoin="round"/></svg>Tinkerpad</h1>
+<p class="sub">Build something by answering questions. Every answer teaches you a coding idea.</p>
+<div class="row" style="margin:0 0 12px"><button class="ghost" id="pv">👨‍👩‍👧 Parent view</button><span id="lvl" class="msg"></span></div>
+<section id="parent" class="card" hidden></section>
+<section id="auth" class="card" hidden><h2>Parent sign in</h2><p class="msg">A parent creates the account and the kid uses it from there. Kids under 13 should not sign up on their own.</p><input type="text" id="em" placeholder="Email" autocomplete="email"><input type="password" id="pw" placeholder="Password (8+ characters)" autocomplete="current-password"><div class="row"><button id="si">Sign in</button><button class="ghost" id="su">Create account</button><span id="am" class="msg"></span></div></section>
+
+<section class="card">
+<h2>What do you want to make?</h2><div class="row chips" id="types" style="margin:0 0 8px"></div>
+<textarea id="idea" rows="2" placeholder="A frog that jumps over logs to cross a river…"></textarea>
+<div class="row chips" id="chips"></div>
+<div class="row"><button id="go">Start building</button><span id="status" class="msg"></span></div>
+</section>
+
+<section id="stage" hidden>
+<div class="grid">
+<div class="card">
+<h2 id="gtitle">Your game</h2>
+<iframe id="frame" sandbox="allow-scripts" title="Game"></iframe>
+<div id="bubble" class="bubble" hidden></div>
+<p class="msg" style="margin:8px 0 0">👆 Click things in the game to ask “how do you work?”</p>
+</div>
+<div class="card" id="coach"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🌍 Gallery</h2>
+<div id="gal" class="gal"></div>
+<p id="galmsg" class="msg">Loading games…</p>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://YOUR-PROJECT.supabase.co",SUPABASE_ANON_KEY="YOUR-ANON-KEY";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let SESSION=null,onGames=null;
+const ready=sb.auth.getSession().then(({data})=>{SESSION=data.session;document.getElementById('auth').hidden=!!SESSION});
+async function gamesRefresh(){if(!onGames)return;
+ const {data,error}=await sb.from('games').select('id,doc,likes,created_at').order('created_at',{ascending:false}).limit(60);
+ if(error)return onGames.err&&onGames.err(error);
+ onGames.cb({docs:data.map(r=>({id:r.id,data:()=>({...r.doc,likes:r.likes,at:Date.parse(r.created_at)})}))})}
+const shim={
+ sample:{json:async prompt=>{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({prompt})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed');return j.result}},
+ user:{id:async()=>SESSION.user.id},
+ db:{doc:path=>({
+  get:async()=>{const {data}=await sb.from('progress').select('data').eq('user_id',SESSION.user.id).maybeSingle();return {exists:!!data,data:()=>data?data.data:{}}},
+  set:async obj=>{if(path.endsWith('/progress')){const {error}=await sb.from('progress').upsert({user_id:SESSION.user.id,data:obj});if(error)throw error}
+   else{const id=path.split('/')[1];const {likes,at,...doc}=obj;const {error}=await sb.from('games').insert({id,owner:SESSION.user.id,doc});if(error)throw error;gamesRefresh()}},
+  update:async o=>{if('likes' in o){const {error}=await sb.rpc('like_game',{gid:path.split('/')[1]});if(error)throw error;gamesRefresh()}}}),
+  collection:()=>({onSnapshot:(cb,err)=>{onGames={cb,err};gamesRefresh()}})}};
+window.claude={use:async n=>{await ready;return SESSION?(shim[n]||null):null}};
+async function authGo(up){const em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value,m=document.getElementById('am');
+ m.textContent='One moment…';const {data,error}=await(up?sb.auth.signUp({email:em,password:pw}):sb.auth.signInWithPassword({email:em,password:pw}));
+ if(error){m.textContent=error.message;return}
+ if(data.session)location.reload();else m.textContent='Check your email to confirm, then sign in.'}
+document.getElementById('si').onclick=()=>authGo(false);document.getElementById('su').onclick=()=>authGo(true);
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const IDEAS={game:["A frog that jumps over logs","A spaceship dodging asteroids","Catch falling apples in a basket","A cat chasing a mouse"],web:["A page about my dog with a button that changes her mood","A fan page for my favorite animal","A tiny space quiz"]};
+const ALL=['Conditional','Variable','Loop','Event','Collision','Randomness','Structure','Style'];
+const WEB=`
+OVERRIDE FOR THIS KID: build a small interactive WEB PAGE instead of a game. No canvas. The code is an HTML doc with CSS and a little JS, about 400x300 of content. With the start values it is a bare, plain, unstyled page (black text on white, no colors, buttons doing nothing); each build option switches on structure, style or behavior through CONFIG. Concepts for the 3 build steps come from: Structure (HTML), Style (CSS), Event, Variable, Loop, Conditional. The predict step changes a number such as a size or count. Parts are element ids: attach onclick="explain('id')" style handlers to 2 to 4 elements. All other rules above still apply.`;
+let sample=null,db=null,B=null,vals={},idx=0,type='game',uid=null,P={skills:{},projects:[],share:false};
+function chips(){const c=$('chips');c.textContent='';IDEAS[type].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('idea').value=t};c.appendChild(b)})}
+function setType(t){type=t;$('types').querySelectorAll('button').forEach(b=>b.classList.toggle('alt',b.dataset.t===t));$('idea').placeholder=t==='web'?'A page about my dog with a button that changes her mood…':'A frog that jumps over logs to cross a river…';chips()}
+[['game','🎮 Game'],['web','🌐 Web page']].forEach(([t,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.t=t;b.onclick=()=>setType(t);$('types').appendChild(b)});
+setType('game');
+const LV=n=>n>=4?['⭐⭐⭐','Got it']:n>=2?['⭐⭐','Practicing']:['⭐','Seen it'];
+async function save(){if(!db||!uid)return;try{await db.doc('data/users/'+uid+'/progress').set(P)}catch(e){}}
+function hdr(){const n=Object.keys(P.skills).length;$('lvl').textContent=n?'Skills unlocked: '+n+' · Projects: '+P.projects.length:''}
+function learned(s,o){const x=P.skills[s.concept]||(P.skills[s.concept]={n:0,pr:0,pt:0});x.n++;if(s.kind==='predict'){x.pt++;if(o.right)x.pr++}save();hdr()}
+function done(){if(B.saved)return;B.saved=1;P.projects.push({t:B.title,k:B.type||'game',at:Date.now()});save();hdr()}
+function parentView(){const R=$('parent');R.hidden=!R.hidden;if(R.hidden)return;R.textContent='';
+ R.append(el('h2',null,'👨‍👩‍👧 Parent view'),el('p','msg','Concepts your kid has used, counted each time they chose a rule or made a prediction.'));
+ const sk=Object.entries(P.skills);if(!sk.length)R.append(el('p',null,'Nothing yet. Build something first!'));
+ sk.forEach(([k,x])=>{const l=LV(x.n),r=el('div','skill');r.append(el('b',null,k+'  '),el('span',null,l[0]+' '+l[1]+(x.pt?' · predictions right: '+x.pr+'/'+x.pt:'')));R.append(r)});
+ const nx=ALL.filter(c=>!P.skills[c]);if(nx.length)R.append(el('p',null,'Next up: '+nx.slice(0,3).join(', ')));
+ R.append(el('p',null,'Projects: '+(P.projects.map(p=>(p.k==='web'?'🌐 ':'🎮 ')+p.t).join(', ')||'none yet')));
+ const c=el('input');c.type='checkbox';c.checked=!!P.share;c.onchange=()=>{P.share=c.checked;save()};
+ const lb=el('label');lb.append(c,document.createTextNode(' Let my kid share projects in the public gallery'));
+ R.append(lb,el('p','msg','Prototype note: a real version would lock this behind a parent login or PIN.'))}
+$('pv').onclick=parentView;
+
+const PROMPT=`You are the engine of a game-making app for kids aged 8 to 12. The kid builds a game by answering coach questions; each answer switches on a game rule and teaches one coding concept.
+Return ONLY JSON (no markdown fences):
+{"ok":true,"title":"fun title","code":"<full HTML doc>","start":{"speed":4,"scoring":0,"hazards":0},"parts":{"player":{"label":"The frog","why":"..."},"score":{"label":"The score","why":"..."}},"steps":[{"concept":"Conditional","kind":"build","question":"What should happen when the frog touches a log?","options":[{"label":"Game over","set":{"hazards":1},"result":"Now touching a log ends the game."},{"label":"Lose a point","set":{"hazards":2},"result":"..."}],"learn":"You just made an IF rule: if the frog touches a log, then something happens."}]}
+CODE RULES: one self-contained HTML doc, <canvas> 400x300, plain JS, under 100 lines, no external files. The global CONFIG is defined before your code and always holds every key of "start" (numbers). The global function explain(id) is also predefined. Gate every rule behind CONFIG values so that with the "start" values the game is only a bare toy (the player moves with arrow keys or tap/click, objects move, nothing scores or kills). Each build option's "set" flips those values on. Call explain("player") etc. when the kid clicks or taps that object (hit-test on canvas click), for every id in "parts" (2 to 4 parts). Show a score once scoring is on, a game over message when it applies, and let a click or key restart.
+STEPS: exactly 4. Steps 1 to 3 have kind "build", each teaching a different concept from: Conditional (if), Variable, Loop, Event, Collision, Randomness. Each has 2 or 3 options, all fun and all working. The 4th has kind "predict": the question asks the kid to guess what a number change will do ("If we make the logs MUCH faster, will the game get easier or harder?"), options are the guesses, each with "set" (the numeric change, e.g. {"logSpeed":9}, a key from start), "right":true or false, and a "result" saying what really happens. Every step has "learn": 1 or 2 short sentences for a 9 year old naming the concept after they have chosen, pointing at THIS game. Explanations in "parts" are 1 sentence, first person ("I am a variable. I remember your points.").
+SAFETY: if the idea has violence beyond cartoon slapstick, weapons aimed at people, hate, sexual content, real people, or asks for personal info, return {"ok":false,"reason":"a kind one-sentence message suggesting a friendlier idea"}.`;
+
+function render(){
+ $('frame').srcdoc='<script>const CONFIG='+JSON.stringify(vals).replace(/</g,'\\u003c')+';const explain=id=>parent.postMessage({explain:id},"*")<\/script>'+B.code;
+}
+addEventListener('message',e=>{
+ if(e.source!==$('frame').contentWindow||!e.data||typeof e.data.explain!=='string')return;
+ const p=B&&B.parts&&B.parts[e.data.explain];if(!p)return;
+ const b=$('bubble');b.hidden=false;b.textContent='💬 '+String(p.label)+': '+String(p.why);
+});
+function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+
+function showStep(){
+ const C=$('coach');C.textContent='';
+ const n=B.steps.length,pips=el('div','pips');
+ for(let i=0;i<n;i++){const p=el('i');if(i<=idx)p.className='on';pips.appendChild(p)}
+ C.appendChild(pips);
+ if(idx>=n){
+  done();C.append(el('h2',null,'🎉 Your project is ready!'),el('p',null,'You used: '+B.steps.map(s=>s.concept).join(', ')+'. Keep playing and clicking to see how it works, or share it.'));
+  const nick=el('input');nick.type='text';nick.maxLength=14;nick.placeholder='Nickname (no real names!)';
+  const msg=el('span','msg'),pub=el('button','alt','Publish to gallery');
+  pub.onclick=async()=>{if(!P.share){msg.textContent='Ask a parent to turn on sharing in Parent view first.';return}
+   if(!db){msg.textContent='Gallery isn’t available here.';return}
+   pub.disabled=true;
+   try{
+    const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.doc('games/'+id).set({type:B.type||'game',title:B.title,code:B.code,vals,parts:B.parts||{},concepts:B.steps.map(s=>s.concept),nick:nick.value.trim().replace(/[^\w \-]/g,'').slice(0,14)||'Player',likes:0,at:Date.now()});
+    msg.textContent='Sent! A grown-up reviews it before it shows up. 🎉';
+   }catch(e){msg.textContent='Couldn’t publish. Only people with edit access can in this prototype.';pub.disabled=false}
+  };
+  const row=el('div','row');row.append(pub,msg);C.append(nick,row);return;
+ }
+ const s=B.steps[idx];
+ C.append(el('span','tag',(s.kind==='predict'?'🔮 Predict: ':'🧩 ')+s.concept),el('div','q',s.question));
+ const O=el('div','opts'),after=el('div');
+ (s.options||[]).forEach(o=>{
+  const b=el('button',null,o.label);
+  b.onclick=()=>{
+   [...O.children].forEach(x=>x.disabled=true);b.className='sel';
+   Object.assign(vals,o.set||{});render();learned(s,o);
+   const pre=s.kind==='predict'?(o.right?'✅ Great guess! ':'🤔 Not quite! '):'';
+   const L=el('div','learn');
+   const t=el('b',null,pre+(o.result||''));L.append(t,el('div',null,s.learn||''));
+   const nx=el('button','alt',idx+1>=B.steps.length?'Finish →':'Next →');nx.style.marginTop='10px';
+   nx.onclick=()=>{idx++;showStep()};
+   after.append(L,nx);
+  };
+  O.appendChild(b)});
+ C.append(O,after);
+}
+
+$('go').onclick=async()=>{
+ const idea=$('idea').value.trim();if(!idea)return;
+ const st=$('status');
+ if(!sample){st.className='err';st.textContent='AI isn’t available in this view.';return}
+ $('go').disabled=true;st.className='msg';st.textContent='Setting up your game… (about 25 seconds)';
+ try{
+  const known=Object.keys(P.skills).length?'\nThis kid already practiced: '+Object.keys(P.skills).join(', ')+'. Prefer concepts they have NOT seen yet, and make it a little harder.':'';
+  const g=await sample.json(PROMPT+(type==='web'?WEB:'')+known+'\n\nKid’s idea: '+idea,{modelTier:'default',cache:false});
+  if(!g||!g.ok||!g.code||!Array.isArray(g.steps)||!g.steps.length){st.className='err';st.textContent=(g&&g.reason)||'Hmm, that didn’t work. Try another idea!'}
+  else{st.textContent='';g.type=type;B=g;vals={...(g.start||{})};idx=0;$('bubble').hidden=true;
+   $('stage').hidden=false;$('gtitle').textContent=g.title;render();showStep();$('stage').scrollIntoView({behavior:'smooth'})}
+ }catch(e){st.className='err';st.textContent='Something broke. That happens when you code! Try again.'}
+ $('go').disabled=false;
+};
+
+function play(d){
+ B={title:d.title,code:d.code,parts:d.parts||{},steps:[]};vals={...(d.vals||{})};
+ $('bubble').hidden=true;$('stage').hidden=false;$('gtitle').textContent=d.title;render();
+ const C=$('coach');C.textContent='';
+ C.append(el('h2',null,'Playing a game by '+(d.nick||'Player')),el('p',null,'Click things in the game to see how they work.'));
+ (d.concepts||[]).forEach(c=>{C.append(el('span','tag',String(c)),document.createTextNode(' '))});
+ $('stage').scrollIntoView({behavior:'smooth'});
+}
+function card(id,d){
+ const g=el('div','g'),r=el('div','row');
+ const p=el('button',null,'▶ Play');p.onclick=()=>play(d);
+ const l=el('button','ghost','❤');
+ l.onclick=async()=>{try{await db.doc('games/'+id).update({likes:(d.likes||0)+1})}catch(e){l.disabled=true}};
+ r.append(p,l);g.append(el('h3',null,(d.type==='web'?'🌐 ':'🎮 ')+(d.title||'Untitled')),el('small',null,'by '+(d.nick||'Player')+' · ❤ '+(d.likes||0)),r);return g;
+}
+(async()=>{
+ try{sample=await claude.use('sample')}catch(e){}
+ try{db=await claude.use('db')}catch(e){}
+ try{const u=await claude.use('user');if(u&&db){uid=await u.id();const s=await db.doc('data/users/'+uid+'/progress').get();if(s.exists)P=Object.assign({skills:{},projects:[],share:false},JSON.parse(JSON.stringify(s.data())));hdr()}}catch(e){}
+ if(!db){$('galmsg').textContent='The gallery needs a signed-in view.';return}
+ const t=setTimeout(()=>{$('galmsg').textContent='Gallery is slow to load.'},10000);
+ try{
+  db.collection('games').onSnapshot(snap=>{
+   clearTimeout(t);const G=$('gal');G.textContent='';
+   const rows=snap.docs.map(x=>({id:x.id,d:x.data()})).filter(r=>r.d&&r.d.code).sort((a,b)=>(b.d.at||0)-(a.d.at||0));
+   rows.forEach(r=>G.appendChild(card(r.id,r.d)));
+   $('galmsg').textContent=rows.length?'':'No games yet. Make the first one!';
+  },()=>{clearTimeout(t);$('galmsg').textContent='Couldn’t load the gallery.'});
+ }catch(e){clearTimeout(t);$('galmsg').textContent='Couldn’t load the gallery.'}
+})();
+</script>
+</body>
+</html>
